@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="vectors.txt" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../Qr/Qr.csproj" />
+  </ItemGroup>
+</Project>

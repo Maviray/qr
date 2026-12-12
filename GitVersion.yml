@@ -1,0 +1,33 @@
+# GitFlow versioning shared with Maviray.Pdf. QR has its own release sequence.
+workflow: GitFlow/v1
+next-version: 0.1.0
+
+assembly-versioning-scheme: Major
+assembly-file-versioning-scheme: MajorMinorPatchTag
+
+# Modes:
+# - main is ContinuousDeployment: every commit there is a release with a plain version (0.1.0), no pre-release part.
+# - Every other branch is ContinuousDelivery: the pre-release number grows with each commit, so every build has
+#   its own version (0.2.0-beta.7, then 0.2.0-beta.8).
+#
+# Pre-release labels sort alpha < beta < rc < stable, so a branch build is never offered as the newest pre-release
+# ahead of develop, and nothing is offered ahead of a release candidate.
+branches:
+  main:
+    mode: ContinuousDeployment
+    label: ''
+  release:
+    mode: ContinuousDelivery
+    label: rc
+  hotfix:
+    mode: ContinuousDelivery
+    label: rc
+  develop:
+    mode: ContinuousDelivery
+    label: beta
+  feature:
+    mode: ContinuousDelivery
+    label: alpha.{BranchName}
+  unknown:
+    mode: ContinuousDelivery
+    label: alpha.{BranchName}
