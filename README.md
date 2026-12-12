@@ -25,7 +25,7 @@ Use the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or a late
 
 ### Install from GitHub Packages
 
-After the first release, install `Maviray.Qr` from the same [Maviray NuGet feed](https://nuget.pkg.github.com/Maviray/index.json) as `Maviray.Pdf`. If your project already uses that feed, run this command in the application's directory.
+Install `Maviray.Qr` from the same [Maviray NuGet feed](https://nuget.pkg.github.com/Maviray/index.json) as `Maviray.Pdf`. If your project already uses that feed, run this command in the application's directory.
 
 ```sh
 dotnet add package Maviray.Qr
@@ -89,6 +89,65 @@ File.WriteAllText("binary.svg", binary.ToSvg());
 ```
 
 Both methods accept optional `version` (1–40) and `mask` (0–7) arguments. For example, `QrCode.Encode("HELLO", version: 1, mask: 0)` fixes both for a reproducible test case. If the payload exceeds the available capacity, the encoder throws `ArgumentException`.
+
+### Display a QR code in Blazor
+
+[Install Maviray.Qr](#install-from-github-packages) in the project that renders the component. Create `QrCodeView.razor` alongside the page that uses it. The component renders SVG directly, without JavaScript or an image file.
+
+```razor
+@using Qr
+
+@if (_svg is not null)
+{
+    <div class="qr-code" style="width: @(Size)px" role="img" aria-label="@Alt">
+        @((MarkupString)_svg)
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+    [Parameter] public int Size { get; set; } = 200;
+    [Parameter] public ErrorCorrection Level { get; set; } = ErrorCorrection.M;
+    [Parameter] public int Border { get; set; } = 4;
+    [Parameter] public string Alt { get; set; } = "QR code";
+
+    private string? _svg;
+
+    protected override void OnParametersSet()
+    {
+        _svg = string.IsNullOrEmpty(Value)
+            ? null
+            : QrCode.Encode(Value, Level).ToSvg(border: Border);
+    }
+}
+```
+
+In `QrCodeView.razor.css`, use `::deep` to size the SVG inside the component. `Size` sets the width in pixels, including the quiet zone.
+
+```css
+.qr-code ::deep svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+```
+
+Use the component on a page with a fixed URL or bind it to a value that changes. The input example requires an interactive page.
+
+```razor
+@using Qr
+
+<QrCodeView Value="https://maviray.com" Alt="Visit Maviray" />
+
+<label>Text to encode <input @bind="_text" @bind:event="oninput" maxlength="250" /></label>
+<QrCodeView Value="@_text" Size="256" Level="ErrorCorrection.Q" Alt="QR code for the entered text" />
+
+@code {
+    private string _text = "Hello, Blazor!";
+}
+```
+
+Clearing the input hides the second code. Keep the `MarkupString` cast limited to the SVG returned by `ToSvg()`. Blazor treats that string as raw markup, so never cast the input text itself.
 
 ### Drawing the grid yourself
 
