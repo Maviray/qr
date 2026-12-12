@@ -2,7 +2,7 @@
 
 A fully managed .NET library for generating QR codes from C# code. Give it text or bytes and save the result as an SVG, or read the grid of dark and light squares to draw the code yourself.
 
-> **Status: early development.** The library targets .NET 8. [Getting started](#getting-started) shows how to reference the project from source and generate your first QR code.
+> **Status: early development.** The library targets .NET 10. [Getting started](#getting-started) shows how to reference the project from source and generate your first QR code.
 
 ## Why fully managed
 
@@ -21,7 +21,7 @@ The library generates codes. It does not scan images, decode existing codes or w
 
 ## Getting started
 
-Use the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or a later SDK with .NET 8 targeting support.
+Use the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build this repository. [global.json](global.json) selects the latest installed stable .NET 10 SDK. Applications using this package must target .NET 10 or later.
 
 ### Install from GitHub Packages
 
@@ -178,7 +178,7 @@ The library builds into one assembly, `Qr.dll`. The public types live in the `Qr
 
 ## Build and test
 
-Run these commands from the repository root with the .NET 8 runtime installed.
+Run these commands from the repository root with the .NET 10 runtime installed.
 
 ```sh
 dotnet build Qr.sln -c Release
@@ -193,7 +193,7 @@ ReportLab generated the reference values. For version 15-H, its block table was 
 
 ## Versions and releases
 
-Pull requests into `develop` and `main` build and test the solution, pack the library and run a separate .NET 8 application against that package with an empty package cache. These checks do not publish anything.
+Pull requests into `develop` and `main` build and test the solution, pack the library and run a separate .NET 10 application against that package with an empty package cache. These checks do not publish anything.
 
 Each push to `main` runs the [publishing workflow](.github/workflows/publish-nuget.yml). It builds, tests and checks the versioned package before pushing it to GitHub Packages. It then tags the commit as `vX.Y.Z` and attaches the package to a GitHub release.
 
