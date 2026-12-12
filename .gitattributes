@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+# Match Visual Studio on checkout while keeping LF in the Git index.
+*.cs      text eol=crlf
+*.csproj  text eol=crlf
+*.sln     text eol=crlf
+*.props   text eol=crlf
+*.targets text eol=crlf
