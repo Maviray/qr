@@ -5,5 +5,22 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>8.0-recommended</AnalysisLevel>
     <Nullable>enable</Nullable>
+    <Version>0.0.0-dev</Version>
+    <PackageId>Maviray.Qr</PackageId>
+    <Authors>Maviray</Authors>
+    <Company>Maviray</Company>
+    <Description>Generate QR codes from text or bytes in pure C# with SVG and matrix output and no runtime package dependencies.</Description>
+    <PackageTags>qr;qrcode;svg;maviray</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/Maviray/qr</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Maviray/qr</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <DebugType>embedded</DebugType>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
 </Project>

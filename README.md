@@ -21,7 +21,29 @@ The library generates codes. It does not scan images, decode existing codes or w
 
 ## Getting started
 
-Use the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or a later SDK with .NET 8 targeting support. From the repository root, add a reference to [Qr.csproj](Qr/Qr.csproj). Replace the application path with your own.
+Use the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or a later SDK with .NET 8 targeting support.
+
+### Install from GitHub Packages
+
+After the first release, install `Maviray.Qr` from the same [Maviray NuGet feed](https://nuget.pkg.github.com/Maviray/index.json) as `Maviray.Pdf`. If your project already uses that feed, run this command in the application's directory.
+
+```sh
+dotnet add package Maviray.Qr
+```
+
+For a new consumer, add the source once and provide credentials through the matching NuGet environment variable. This PowerShell example assumes your GitHub username and a classic token with `read:packages` are already available in the environment. Keep the token out of source control.
+
+```powershell
+dotnet nuget add source https://nuget.pkg.github.com/Maviray/index.json --name maviray
+$env:NuGetPackageSourceCredentials_maviray = "Username=$env:GITHUB_USER;Password=$env:GITHUB_PACKAGES_TOKEN"
+dotnet add package Maviray.Qr
+```
+
+Supply those credentials for subsequent restores too. If the project uses package source mapping, map `Maviray.Qr` to `maviray`. The C# namespace is `Qr`.
+
+### Reference the source
+
+Alternatively, from the repository root, add a reference to [Qr.csproj](Qr/Qr.csproj). Replace the application path with your own.
 
 ```sh
 dotnet add ../MyApp/MyApp.csproj reference Qr/Qr.csproj
@@ -109,6 +131,14 @@ The tests run as a console application and require no test framework. They compa
 [The reference vectors](Tests/vectors.txt) cover every version and error correction level for the byte payload `hello`. Each row records the version, numeric format level, mask and SHA-256 digest of the grid, read row by row with one byte per module (0 for light, 1 for dark).
 
 ReportLab generated the reference values. For version 15-H, its block table was corrected to include seven additional blocks of 13 data bytes and 24 parity bytes each, following the [QR error correction table](https://www.thonky.com/qr-code-tutorial/error-correction-table). Running the tests requires neither Python nor ReportLab.
+
+## Versions and releases
+
+Pull requests into `develop` and `main` build and test the solution, pack the library and run a separate .NET 8 application against that package with an empty package cache. These checks do not publish anything.
+
+Each push to `main` runs the [publishing workflow](.github/workflows/publish-nuget.yml). It builds, tests and checks the versioned package before pushing it to GitHub Packages. It then tags the commit as `vX.Y.Z` and attaches the package to a GitHub release.
+
+[GitVersion.yml](GitVersion.yml) follows the Maviray.Pdf GitFlow rules with an independent release sequence starting at `0.1.0`. Use a `release/vX.Y.Z` branch to select a release. GitVersion reads the full history and tags. Feature builds use `alpha.<branch>`, develop uses `beta`, release and hotfix branches use `rc`, and main uses stable versions. The assembly version tracks the major version. Local builds default to `0.0.0-dev`.
 
 ## Repository layout
 
