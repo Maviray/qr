@@ -1,0 +1,89 @@
+name: Publish NuGet package
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: publish-nuget-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Check out full history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@7417b1089e2c7de93510f1901d656ddf60bb024f # v4.7.0
+        with:
+          versionSpec: '6.8.2'
+
+      - name: Calculate version
+        id: version
+        uses: gittools/actions/gitversion/execute@7417b1089e2c7de93510f1901d656ddf60bb024f # v4.7.0
+
+      - name: Verify stable version and release tag
+        env:
+          VERSION: ${{ steps.version.outputs.semVer }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          tag="v$VERSION"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            if [[ "$(git rev-parse "$tag^{commit}")" != "$GITHUB_SHA" ]]; then
+              echo "::error::$tag belongs to a different commit"
+              exit 1
+            fi
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build and test
+        env:
+          ASSEMBLY_VERSION: ${{ steps.version.outputs.assemblySemVer }}
+          FILE_VERSION: ${{ steps.version.outputs.assemblySemFileVer }}
+        run: |
+          dotnet build Qr.sln -c Release -p:Version="$VERSION" -p:AssemblyVersion="$ASSEMBLY_VERSION" -p:FileVersion="$FILE_VERSION"
+          dotnet run --project Tests -c Release --no-build
+
+      - name: Pack and verify in a clean consumer
+        shell: pwsh
+        run: |
+          dotnet pack Qr/Qr.csproj -c Release --no-build -o obj/packages -p:Version="$env:VERSION"
+          ./.github/scripts/test-package.ps1 -Version $env:VERSION
+
+      - name: Publish to Maviray GitHub Packages
+        env:
+          NUGET_API_KEY: ${{ github.token }}
+        run: |
+          dotnet nuget push "obj/packages/Maviray.Qr.$VERSION.nupkg" \
+            --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json" \
+            --api-key "$NUGET_API_KEY" --skip-duplicate
+
+      - name: Tag the commit and attach the package to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$tag" -m "Maviray.Qr $VERSION" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          fi
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --verify-tag --title "Maviray.Qr $VERSION" \
+              --generate-notes "obj/packages/Maviray.Qr.$VERSION.nupkg"
+          fi
